@@ -10,7 +10,7 @@ struct Sum: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
             Caption(title)
-            Text(sha.map(Sum.grouped) ?? none).font(.mono(12.5)).foregroundStyle(p.tone(sha == nil ? .muted : tone)).lineSpacing(4).lineLimit(2).minimumScaleFactor(0.8).textSelection(.enabled)
+            Text(sha.map(Sum.grouped) ?? none).font(.code(12.5)).foregroundStyle(p.tone(sha == nil ? .muted : tone)).lineSpacing(4).lineLimit(2).minimumScaleFactor(0.8).textSelection(.enabled)
                 .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading).padding(.horizontal, 10).padding(.vertical, 6).boxed(p)
         }.accessibilityElement(children: .ignore).accessibilityLabel(title).accessibilityValue(sha ?? none)
     }

@@ -2,7 +2,7 @@
 
 A parcel desk for Macs with Apple Silicon. Pack files with a checksum for each one, check a parcel before you accept it, and place its files without replacing anything by surprise.
 
-Current version: 1.0.2 (3).
+Current version: 1.0.4 (5).
 
 ![Cargora, Inspect tab in Dark, with the demo data](docs/screenshots/dark-02-inspect.png)
 
@@ -44,7 +44,7 @@ A Mac with Apple Silicon and macOS 15 or later. Nothing else is installed, and n
 
 ## Install
 
-1. Download `Cargora-1.0.2.dmg` and `SHA256SUMS` from the [latest release](../../releases). Check the download in the folder that holds both files: `shasum -a 256 -c SHA256SUMS`
+1. Download `Cargora-1.0.4.dmg` and `SHA256SUMS` from the [latest release](../../releases). Check the download in the folder that holds both files: `shasum -a 256 -c SHA256SUMS`
 2. Open the DMG and drag Cargora to Applications.
 3. Open it. The app has an ad-hoc signature and is not notarized by Apple, so the first time macOS may refuse. Open System Settings, then Privacy & Security, and choose Open Anyway next to Cargora.
 
@@ -176,7 +176,7 @@ swift test
 scripts/build_dmg.sh
 ```
 
-There are no other packages to download. The script writes `Cargora.dmg` and `Cargora.dmg.sha256` to a folder named after the version, such as `dist-1.0.2`.
+There are no other packages to download. The script writes `Cargora.dmg` and `Cargora.dmg.sha256` to a folder named after the version, such as `dist-1.0.4`.
 
 ## Testing
 

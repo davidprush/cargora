@@ -14,7 +14,7 @@ struct BtnFace: View {
         let ink = switch kind { case .plain: p.tx; case .primary: p.pt; case .bad: p.rd }
         Text(title).font(.ui(13, .semibold)).foregroundStyle(ink).lineLimit(1).fixedSize(horizontal: !wide, vertical: true)
             .padding(.horizontal, 12).padding(.vertical, 5.5).frame(maxWidth: wide ? .infinity : nil)
-            .background(RoundedRectangle(cornerRadius: 6).fill(kind == .primary ? p.pri : p.sf)).overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(edge, lineWidth: 1.3))
+            .background(RoundedRectangle(cornerRadius: 6).fill(kind == .primary ? p.pri : p.btn)).overlay { if !p.mac { RoundedRectangle(cornerRadius: 6).strokeBorder(edge, lineWidth: 1.3) } }
             .contentShape(Rectangle()).opacity(on ? 1 : 0.55)
     }
 }
@@ -36,10 +36,10 @@ struct Pill: View {
     var body: some View {
         let c = p.tone(tone)
         Text(text).font(.mono(11.5, .semibold)).foregroundStyle(c).lineLimit(1).fixedSize().padding(.horizontal, 9).padding(.vertical, 3)
-            .background(Capsule().fill(c.opacity(0.11))).background(Capsule().fill(p.back)).overlay(Capsule().strokeBorder(c.opacity(0.55), lineWidth: 1.3))
+            .background(Capsule().fill(c.opacity(p.mac ? 0.14 : 0.11))).overlay { if !p.mac { Capsule().strokeBorder(c.opacity(0.55), lineWidth: 1.3) } }
     }
 }
-struct Dot: View { @Environment(\.pal) private var p; let tone: Tone; init(_ t: Tone) { tone = t }; var body: some View { Circle().fill(p.tone(tone)).frame(width: 8, height: 8) } }
+struct Dot: View { @Environment(\.pal) private var p; let tone: Tone; init(_ t: Tone) { tone = t }; var body: some View { Circle().fill(p.mac && tone == .accent ? p.pri : p.tone(tone)).frame(width: 8, height: 8) } }
 struct Note: View { // small monospaced text
     @Environment(\.pal) private var p
     let text: String, tone: Tone
@@ -63,7 +63,19 @@ struct Segments: View {
     let items: [String], chosen: Int, pick: (Int) -> Void
     init(_ items: [String], _ chosen: Int, pick: @escaping (Int) -> Void) { self.items = items; self.chosen = chosen; self.pick = pick }
     var body: some View { ViewThatFits(in: .horizontal) { row(11.5, 8); row(11, 5); row(10, 3) } }
-    func row(_ size: CGFloat, _ pad: CGFloat) -> some View {
+    @ViewBuilder func row(_ size: CGFloat, _ pad: CGFloat) -> some View {
+        if p.mac {
+            HStack(spacing: 2) {
+                ForEach(items.indices, id: \.self) { i in
+                    Button { pick(i) } label: {
+                        Text(items[i].words).font(.ui(size, i == chosen ? .semibold : .regular)).foregroundStyle(i == chosen ? p.tx : p.t2).lineLimit(1).fixedSize().padding(.horizontal, pad).padding(.vertical, 3)
+                            .background { if i == chosen { RoundedRectangle(cornerRadius: 6, style: .continuous).fill(p.isLight ? .white : p.bs.opacity(0.7)).shadow(color: .black.opacity(0.18), radius: 1, y: 0.5) } }.contentShape(Rectangle())
+                    }.buttonStyle(.plain).accessibilityAddTraits(i == chosen ? .isSelected : [])
+                }
+            }.padding(2).background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(p.sf.opacity(0.7)))
+        } else { boxes(size, pad) }
+    }
+    func boxes(_ size: CGFloat, _ pad: CGFloat) -> some View {
         HStack(spacing: -1) {
             ForEach(items.indices, id: \.self) { i in
                 Button { pick(i) } label: {
@@ -101,11 +113,11 @@ struct Field: View {
         HStack(spacing: 7) {
             if icon { Image(systemName: "magnifyingglass").font(.system(size: 12, weight: .semibold)).foregroundStyle(p.t2).accessibilityHidden(true) }
             // macOS fades its own hint to about half strength, so Light and Dark draw it here in full.
-            TextField("", text: $text, prompt: p.glass == nil ? Text(hint).foregroundStyle(p.mu) : nil).textFieldStyle(.plain).font(.mono(12.5)).foregroundStyle(p.tx).onSubmit(submit).accessibilityLabel(hint)
-                .overlay(alignment: .leading) { if p.glass != nil, text.isEmpty { Text(hint).font(.mono(12.5)).foregroundStyle(p.mu).lineLimit(1).allowsHitTesting(false).accessibilityHidden(true) } }
+            TextField("", text: $text, prompt: !p.mac ? Text(hint).foregroundStyle(p.mu) : nil).textFieldStyle(.plain).font(.mono(12.5)).foregroundStyle(p.tx).onSubmit(submit).accessibilityLabel(hint)
+                .overlay(alignment: .leading) { if p.mac, text.isEmpty { Text(hint).font(.mono(12.5)).foregroundStyle(p.mu).lineLimit(1).allowsHitTesting(false).accessibilityHidden(true) } }
             if icon, !text.isEmpty { Button { text = "" } label: { Image(systemName: "xmark.circle.fill").font(.system(size: 12)).foregroundStyle(p.mu) }.buttonStyle(.plain).accessibilityLabel("Clear search") }
         }
-        .padding(.horizontal, 10).frame(height: 30).background(RoundedRectangle(cornerRadius: 6).fill(p.dim)).overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(p.bs, lineWidth: 1.2))
+        .padding(.horizontal, 10).frame(height: 30).background(RoundedRectangle(cornerRadius: 6).fill(p.mac ? p.sf.opacity(0.7) : p.dim)).overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(p.mac ? p.bd.opacity(0.6) : p.bs, lineWidth: p.mac ? 0.5 : 1.2))
     }
 }
 /// Shown inside a card that has nothing to list yet.

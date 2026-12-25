@@ -8,6 +8,7 @@ public struct RootView: View {
     public init(_ m: AppModel, lights: Bool = false) { self.m = m; self.lights = lights }
     public var body: some View {
         let p = m.palette
+        let _ = (Look.mac = p.mac)
         VStack(spacing: 0) {
             TitleBar(m: m, lights: lights)
             Header(m: m)
@@ -41,7 +42,7 @@ struct TitleBar: View {
     var body: some View {
         ZStack {
             p.bar
-            Text("Cargora").font(.ui(13.5, .semibold)).foregroundStyle(p.t2).backed(p)
+            Text("Cargora").font(.ui(13.5, .semibold)).foregroundStyle(p.t2)
             HStack(spacing: 6) {
                 if lights { HStack(spacing: 9) { ForEach([0xff5f57, 0xfebc2e, 0x28c840], id: \.self) { c in Circle().fill(Color(red: Double(c >> 16) / 255, green: Double(c >> 8 & 255) / 255, blue: Double(c & 255) / 255)).frame(width: 12, height: 12) } }.padding(.leading, 16) }
                 Spacer()
@@ -68,17 +69,18 @@ struct Header: View {
     var body: some View {
         HStack(spacing: 11) {
             Logo()
-            VStack(alignment: .leading, spacing: 0) { Text("Cargora").font(.ui(22, .bold)).kerning(-0.4); Note("Parcel desk").backed(p, 4, 1) }.fixedSize().frame(width: 118, alignment: .leading)
-            HStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 0) { Text("Cargora").font(.ui(22, .bold)).kerning(-0.4); Note("Parcel desk") }.fixedSize().frame(width: 118, alignment: .leading)
+            HStack(spacing: p.mac ? 4 : 14) {
                 ForEach(Tab.allCases, id: \.self) { t in
                     Button { m.go(t) } label: {
-                        Text(t.label).font(.mono(12.5, .semibold)).foregroundStyle(m.tab == t ? p.ac : p.t2).fixedSize().padding(.horizontal, 10).padding(.vertical, 8)
-                            .overlay(alignment: .bottom) { if m.tab == t { p.ac.frame(height: 3) } }.contentShape(Rectangle())
+                        Text(p.mac ? t.label.words : t.label).font(p.mac ? .ui(12.5, m.tab == t ? .semibold : .regular) : .mono(12.5, .semibold)).foregroundStyle(m.tab == t ? (p.mac ? .white : p.ac) : p.t2).fixedSize().padding(.horizontal, 10).padding(.vertical, 8)
+                            .background { if p.mac, m.tab == t { RoundedRectangle(cornerRadius: 6, style: .continuous).fill(p.pri) } }
+                            .overlay(alignment: .bottom) { if !p.mac, m.tab == t { p.ac.frame(height: 3) } }.contentShape(Rectangle())
                     }.buttonStyle(.plain).accessibilityAddTraits(m.tab == t ? [.isSelected] : [])
                 }
-            }.backed(p, 4, 0).frame(maxWidth: .infinity)
+            }.frame(maxWidth: .infinity)
             Button { m.go(.inspect) } label: {
-                VStack(alignment: .trailing, spacing: 1) { Text("OPEN PARCEL").font(.mono(11.5, .semibold)).foregroundStyle(p.mu); HStack(spacing: 5) { Dot(m.inspection == nil ? .muted : m.inspection!.passed ? .good : .bad); Text(state).font(.ui(13, .bold)) } }.backed(p).contentShape(Rectangle())
+                VStack(alignment: .trailing, spacing: 1) { Text("OPEN PARCEL").font(.mono(11.5, .semibold)).foregroundStyle(p.mu); HStack(spacing: 5) { Dot(m.inspection == nil ? .muted : m.inspection!.passed ? .good : .bad); Text(state).font(.ui(13, .bold)) } }.contentShape(Rectangle())
             }.buttonStyle(.plain).frame(width: 118, alignment: .trailing).help("Go to the open parcel").accessibilityLabel("Open parcel").accessibilityValue(state)
         }.padding(.horizontal, 16).frame(height: 59).overlay(alignment: .bottom) { p.bd.frame(height: 1).offset(y: 1) }.padding(.bottom, 1)
     }
@@ -96,7 +98,7 @@ struct BusyView: View {
                 Text(b.title).font(.ui(16, .bold)).foregroundStyle(p.tx)
                 GeometryReader { g in ZStack(alignment: .leading) { Capsule().fill(p.dim); Capsule().fill(p.ac).frame(width: max(8, g.size.width * b.fraction)) } }.frame(height: 8).accessibilityLabel("Progress").accessibilityValue("\(Int(b.fraction * 100)) percent")
                 HStack { Note("\(Int(b.fraction * 100))%"); Spacer(); Btn("Stop") { m.stop() }.keyboardShortcut(.cancelAction) }
-            }.padding(18).frame(width: 440).background(p.sheet).overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(p.bs, lineWidth: 1)).overlay(Corners().fill(p.mark).allowsHitTesting(false)).accessibilityAddTraits(.isModal)
+            }.padding(18).frame(width: 440).sheet(p).accessibilityAddTraits(.isModal)
         }
     }
 }
@@ -108,10 +110,10 @@ struct StatusBar: View {
             item("PARCELS", "\(m.parcels.count)"); item("HISTORY", "\(m.history.entries.count)"); item("ROUTES", "\(m.routes.routes.count)")
             item("KEPT IN", m.settings.parcels == nil ? "own folder" : "your folder"); item("NETWORK", "not used", p.gn); item("CHECKSUM", "SHA-256")
             Spacer(minLength: 8)
-            if let s = m.store.problem { Text(s).font(.mono(12)).foregroundStyle(p.rd).lineLimit(1).backed(p) } else if let s = m.said { Text(s).font(.mono(12)).foregroundStyle(p.gn).lineLimit(1).backed(p).layoutPriority(-1) }
-        }.padding(.horizontal, 13).frame(height: 27).background(p.bar).overlay(alignment: .top) { p.bd.frame(height: 1) }
+            if let s = m.store.problem { Text(s).font(.mono(12)).foregroundStyle(p.rd).lineLimit(1) } else if let s = m.said { Text(s).font(.mono(12)).foregroundStyle(p.gn).lineLimit(1).layoutPriority(-1) }
+        }.padding(.horizontal, p.mac ? 14 : 13).frame(height: p.mac ? 31 : 27).background(p.bar).overlay(alignment: .top) { p.bd.frame(height: 1) }
     }
-    func item(_ a: String, _ b: String, _ c: Color? = nil) -> some View { HStack(spacing: 5) { Text(a).font(.mono(11.5, .bold)).foregroundStyle(c ?? p.ac); Text(b).font(.mono(12)).foregroundStyle(p.t2).lineLimit(1) }.fixedSize().backed(p) }
+    func item(_ a: String, _ b: String, _ c: Color? = nil) -> some View { HStack(spacing: 5) { Text(a).font(.mono(11.5, .bold)).foregroundStyle(c ?? p.ac); Text(b).font(.mono(12)).foregroundStyle(p.t2).lineLimit(1) }.fixedSize() }
 }
 struct DialogView: View {
     @Environment(\.pal) private var p
@@ -130,7 +132,7 @@ struct DialogView: View {
                     if d.bad { Btn(d.ok, .bad, action: done) } else { Btn(d.ok, .primary, action: done).keyboardShortcut(.defaultAction) }
                 }
             }
-            .padding(18).frame(width: 440).background(p.sheet).overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(p.bs, lineWidth: 1)).overlay(Corners().fill(p.mark).allowsHitTesting(false))
+            .padding(18).frame(width: 440).sheet(p)
             .accessibilityAddTraits(.isModal)
         }
     }

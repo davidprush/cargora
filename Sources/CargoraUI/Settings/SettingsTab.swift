@@ -16,10 +16,10 @@ struct SettingsTab: View {
     }
     var sample: some View {
         VStack(alignment: .leading, spacing: 7) {
-            HStack(spacing: 6) { Rectangle().fill(p.cy).frame(width: 7, height: 7); Text("SAMPLE CARD").font(.mono(11, .semibold)).foregroundStyle(p.tx).lineLimit(1) }
+            HStack(spacing: 6) { Lead(); Text("SAMPLE CARD").font(.mono(11, .semibold)).foregroundStyle(p.tx).lineLimit(1) }
             HStack(spacing: 6) { ForEach(Array([p.ac, p.gn, p.am, p.rd, p.pu].enumerated()), id: \.offset) { Capsule().fill($1).frame(height: 7) } }
             Text(m.theme == .system ? "Follows macOS" : "Text on this theme").font(.ui(12.5)).foregroundStyle(p.t2).lineLimit(1); Spacer(minLength: 0)
-        }.padding(11).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).background(p.card).overlay(Rectangle().strokeBorder(p.bd)).overlay(Corners().fill(p.mark))
+        }.padding(11).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).background(p.card).clipShape(RoundedRectangle(cornerRadius: p.mac ? 8 : 0, style: .continuous)).overlay(RoundedRectangle(cornerRadius: p.mac ? 8 : 0, style: .continuous).strokeBorder(p.bd, lineWidth: p.hairline)).hud(p)
     }
     var place: some View {
         Panel("WHERE PARCELS ARE KEPT", m.settings.parcels == nil ? "CARGORA'S OWN FOLDER" : "YOUR FOLDER") {

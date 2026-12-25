@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.4
+
+- Light and Dark: the desktop shows through the window again, blurred, exactly as in Nestora: the same blur, the same thin window tint, and the same see-through cards, sidebar, fields and buttons. It looks the same whether or not the window is in front.
+- Everything else from 1.0.3 stays: no boxes behind text, one status strip, rounded cards, and the blue pill on the open tab. HUDdy and HUDdy Slate look exactly as before.
+
+## 1.0.3
+
+- Light and Dark: the window is a clean dark or light surface again. A bright desktop no longer turns it grey; it only tints it a little.
+- Light and Dark: nothing is drawn behind ordinary text any more. The parcel list, the tabs, the open parcel and the status bar sit straight on the window, and the status bar is one strip. The small text colours are chosen to stay readable without a backing.
+- Light and Dark: cards are rounded with a thin line around them and a round blue dot before each heading. The open tab is a solid blue pill, buttons have no outline, and labels use the system font. Checksums are still monospaced.
+- The parcel list and its search field sit in one rounded card, with Pack… as the main button below it.
+- HUDdy and HUDdy Slate look exactly as before.
+
 ## 1.0.2
 
 - History: the counts beside a parcel, such as 1 mismatch, 1 missing, 1 extra, are no longer cut in a small window. The list is a little wider. When a long name leaves too little room, the counts get shorter instead of ending in dots.

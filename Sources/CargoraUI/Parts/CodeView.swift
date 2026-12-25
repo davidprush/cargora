@@ -35,7 +35,7 @@ struct CodeView: NSViewRepresentable {
     func updateNSView(_ s: NSScrollView, context: Context) {
         guard let v = s.documentView as? NSTextView else { return }
         context.coordinator.text = $text
-        let font = NSFont.monospacedSystemFont(ofSize: 12.5, weight: .regular), ink = NSColor(p.tx)
+        let font = p.mac ? NSFont.systemFont(ofSize: 13) : .monospacedSystemFont(ofSize: 12.5, weight: .regular), ink = NSColor(p.tx)
         let para = NSMutableParagraphStyle(); para.lineSpacing = 3
         v.isEditable = editable; v.isSelectable = true; v.insertionPointColor = NSColor(p.ac); v.setAccessibilityLabel(label)
         v.selectedTextAttributes = [.backgroundColor: NSColor(p.ac).withAlphaComponent(0.35), .foregroundColor: ink]
@@ -46,5 +46,5 @@ struct CodeView: NSViewRepresentable {
 }
 extension View {
     /// The sunken box around text.
-    func boxed(_ p: Palette) -> some View { background(RoundedRectangle(cornerRadius: 5).fill(p.dim)).overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(p.bd, lineWidth: 1)).clipShape(RoundedRectangle(cornerRadius: 5)) }
+    func boxed(_ p: Palette) -> some View { background(RoundedRectangle(cornerRadius: p.mac ? 6 : 5).fill(p.mac ? p.sf.opacity(0.7) : p.dim)).overlay(RoundedRectangle(cornerRadius: p.mac ? 6 : 5).strokeBorder(p.bd, lineWidth: p.hairline)).clipShape(RoundedRectangle(cornerRadius: p.mac ? 6 : 5)) }
 }

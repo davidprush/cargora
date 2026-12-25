@@ -11,6 +11,17 @@ struct Corners: Shape {
         return p
     }
 }
+extension View {
+    /// The HUD corner marks, only in HUDdy and HUDdy Slate.
+    func hud(_ p: Palette) -> some View { overlay { if !p.mac { Corners().fill(p.ac).allowsHitTesting(false) } } }
+    /// The frame of a dialog.
+    @ViewBuilder func sheet(_ p: Palette) -> some View {
+        if p.mac { background(p.sheet).clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous)).overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(p.bs, lineWidth: 0.5)).shadow(color: .black.opacity(0.3), radius: 24, y: 8) }
+        else { background(p.sheet).overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(p.bs, lineWidth: 1)).hud(p) }
+    }
+}
+/// The mark before a card's title.
+struct Lead: View { @Environment(\.pal) private var p; var body: some View { Group { if p.mac { Circle().fill(p.pri) } else { Rectangle().fill(p.cy) } }.frame(width: 7, height: 7) } }
 struct Panel<Extra: View, Content: View>: View {
     @Environment(\.pal) private var p
     let title: String, note: String, brief: String
@@ -24,7 +35,7 @@ struct Panel<Extra: View, Content: View>: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
-                Rectangle().fill(p.cy).frame(width: 7, height: 7)
+                Lead()
                 Text(title).font(.mono(13, .semibold)).foregroundStyle(p.tx).lineLimit(1).layoutPriority(2)
                 if brief.isEmpty { Text(note).font(.mono(12)).foregroundStyle(p.t2).lineLimit(1) }
                 else { ViewThatFits(in: .horizontal) { ForEach([note, brief], id: \.self) { Text($0).font(.mono(12)).foregroundStyle(p.t2).fixedSize().accessibilityLabel(note) }; Color.clear.frame(width: 0, height: 0) } }
@@ -32,13 +43,13 @@ struct Panel<Extra: View, Content: View>: View {
                 extra.layoutPriority(1)
             }
             .padding(.horizontal, 12).frame(height: 35)
-            Rectangle().fill(p.bd).frame(height: 1)
+            p.hair.frame(height: p.hairline)
             content.padding(.horizontal, inset ? 12 : 0).padding(.vertical, inset ? 9 : 0).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).clipped()
         }
         .background(p.card)
-        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(chosen ? p.ac : p.bd, lineWidth: 1))
-        .clipShape(RoundedRectangle(cornerRadius: 4))
-        .overlay(Corners().fill(p.mark).allowsHitTesting(false))
+        .overlay(RoundedRectangle(cornerRadius: p.round, style: .continuous).strokeBorder(chosen ? p.ac : p.hair, lineWidth: chosen ? 1 : p.hairline))
+        .clipShape(RoundedRectangle(cornerRadius: p.round, style: .continuous))
+        .hud(p)
         .accessibilityElement(children: .contain).accessibilityLabel(title)
     }
 }
