@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key><string>en</string>
+	<key>CFBundleDisplayName</key><string>Cargora</string>
+	<key>CFBundleExecutable</key><string>Cargora</string>
+	<key>CFBundleIconFile</key><string>AppIcon</string>
+	<key>CFBundleIdentifier</key><string>app.cargora.Cargora</string>
+	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+	<key>CFBundleName</key><string>Cargora</string>
+	<key>CFBundlePackageType</key><string>APPL</string>
+	<key>CFBundleShortVersionString</key><string>1.0.2</string>
+	<key>CFBundleVersion</key><string>3</string>
+	<key>CFBundleDocumentTypes</key>
+	<array><dict>
+		<key>CFBundleTypeName</key><string>Cargora parcel</string>
+		<key>CFBundleTypeRole</key><string>Viewer</string>
+		<key>LSHandlerRank</key><string>Owner</string>
+		<key>LSItemContentTypes</key><array><string>app.cargora.parcel</string></array>
+		<key>LSTypeIsPackage</key><true/>
+	</dict></array>
+	<key>UTExportedTypeDeclarations</key>
+	<array><dict>
+		<key>UTTypeIdentifier</key><string>app.cargora.parcel</string>
+		<key>UTTypeDescription</key><string>Cargora parcel</string>
+		<key>UTTypeConformsTo</key><array><string>com.apple.package</string></array>
+		<key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>cargora</string></array></dict>
+	</dict></array>
+	<key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
+	<key>LSArchitecturePriority</key><array><string>arm64</string></array>
+	<key>LSMinimumSystemVersion</key><string>15.0</string>
+	<key>NSDesktopFolderUsageDescription</key><string>Cargora reads and places only the files and folders you choose.</string>
+	<key>NSDocumentsFolderUsageDescription</key><string>Cargora reads and places only the files and folders you choose.</string>
+	<key>NSDownloadsFolderUsageDescription</key><string>Cargora reads and places only the files and folders you choose.</string>
+	<key>NSRemovableVolumesUsageDescription</key><string>Cargora reads and places only the files and folders you choose.</string>
+	<key>NSNetworkVolumesUsageDescription</key><string>Cargora reads and places only the files and folders you choose.</string>
+	<key>NSHighResolutionCapable</key><true/>
+	<key>NSHumanReadableCopyright</key><string>MIT License. Copyright (c) 2026 Cargora contributors.</string>
+</dict>
+</plist>
